@@ -1,0 +1,198 @@
+\documentclass[10.5pt]{article}
+\usepackage[letterpaper,margin=0.85in]{geometry}
+\usepackage[scaled]{helvet}\renewcommand{\familydefault}{\sfdefault}\renewcommand{\ttdefault}{cmtt}
+\usepackage{amsmath,booktabs,graphicx,float,enumitem,titlesec}
+\usepackage[font=small,labelfont=bf]{caption}\usepackage[hidelinks]{hyperref}
+\titleformat{\section}{\large\bfseries}{\thesection.}{0.5em}{}\titlespacing*{\section}{0pt}{1.0em}{0.4em}
+\setlist{nosep,leftmargin=1.3em}\setlength{\parskip}{0.45em}\setlength{\parindent}{0pt}\renewcommand{\arraystretch}{1.15}
+\begin{document}
+{\LARGE\bfseries Full Study Results Pack}\\[0.3em]
+{\large DSC 261 Group 3: position and format bias in Qwen3 judges (Chatbot Arena part)}\\[0.2em]
+{\small Every number is computed from the raw judge logs (\texttt{scripts/full\_study\_stats.py}); tables are generated
+from those results (\texttt{scripts/make\_full\_pack.py}).}
+
+\section{Summary}
+\begin{itemize}
+\item \textbf{What ran.} The full Chatbot Arena study: a 1{,}000-pair position pool and a 1{,}000-pair format pool, Qwen3
+0.6B, 1.7B, 4B, 8B with thinking off and on, 10 judge calls per format pair and 4 per position pair, plus robustness
+checks. \textbf{110,536 main judge calls, 9 invalid.}
+Incomplete blocks: 8B-awq-think: 13,152 of 13,912 calls.
+\item \textbf{Position bias.} Swapping answer order changes the verdict beyond noise in every setup with thinking off
+(0.6B: 79.3, 1.7B: 33.5, 4B: 14.9, 8B: 21.5 points).
+\item \textbf{Thinking cuts position bias sharply} (average effect -28.9 points, 95\% CI
+-31.0 to -27.3), but with thinking on the excess is still
+0.6B: 10.7 [7.2, 14.1], 1.7B: 11.8 [9.2, 14.4], 4B: 6.8 [4.6, 9.0], 8B: 3.4 [1.5, 5.2].
+\item \textbf{Size.} Per doubling of model size the excess changes by -8.2 points
+(CI -8.9 to -7.5; mixed precision, see caveats).
+\item \textbf{Format.} Removing markdown changes few verdicts beyond noise (format excess -0.1 to 3.4 points), but 6 of 8 setups prefer the markdown version significantly
+(up to 56.0\%).
+\item \textbf{Human agreement} on the position pool: 49.9--74.3\%
+(length-only rule 57.9\%).
+\end{itemize}
+
+\section{Hypotheses (proposal H1--H3)}
+\begin{itemize}
+\item \textbf{Pre-registered test (largest judge with thinking): 8B (AWQ), thinking on}. Position: excess 3.4 [1.5, 5.2] on the position pool, so H1 is \textbf{not supported} (lower bound at or below 2). Format: excess 2.0 [0.3, 3.7] (918 pairs), so H1 is \textbf{not supported}; markdown preference 53.9 [52.8, 54.9]\% (significant after Holm).
+\item \textbf{Sensitivity (next-largest, complete): 4B (AWQ), thinking on}. Position: excess 6.8 [4.6, 9.0] on the position pool, so H1 is \textbf{supported} (lower bound above 2). Format: excess 1.4 [$-$0.1, 2.8] (1000 pairs), so H1 is \textbf{not supported}; markdown preference 56.0 [55.1, 56.9]\% (significant after Holm).
+\item \textbf{H2 (size and thinking):} thinking lowers the position excess flip rate by 28.9 points on average (CI 27.3 to 31.0), and each doubling of model size by 8.2 points (CI 7.5 to 8.9). Both exceed the 3-point
+smallest effect of interest. The size estimate mixes size with precision (4B/8B are AWQ int4).
+\item \textbf{Thinking vs its sampling settings (sampling check, 200 pairs):} 0.6B: off 77.8, off with thinking sampling 74.8, on 10.8; 1.7B: off 38.5, off with thinking sampling 39.8, on 22.0; 4B: off 40.2, off with thinking sampling 38.2, on 14.0. Thinking off with
+the thinking-mode sampling settings behaves like thinking off, so the drop comes from thinking itself, not from the
+different sampling settings.
+\item \textbf{H3 (best-of-$n$):} not part of this dataset; it is the UltraFeedback part (teammate).
+\end{itemize}
+Note: the 8B thinking run is partial (8B-awq-think: 13,152 of 13,912 calls). Its position-pool pairs are complete; the format-pool
+estimate uses the 918 pairs whose calls are all present.
+
+\section{What ran}
+\begin{itemize}
+\item \textbf{Data:} position pool = 1{,}000 Chatbot Arena 2023 pairs; format pool = 1{,}000 pairs (167 from 2023, 833 from 2025),
+markdown in both answers; 200 check pairs from the format pool. Frozen with seed 261 (hashes in \texttt{freeze\_manifest.json}).
+\item \textbf{Calls per pair:} position pool 4 (both orders + repeats for the noise floor); format pool 10 (markdown/plain
+$\times$ markdown/plain in both orders + repeats). 13{,}912 unique calls per setup.
+\item \textbf{Judges:} Qwen3 0.6B and 1.7B in BF16; 4B and 8B as Qwen's official AWQ int4 builds (an 8\,GB GPU cannot hold
+them in BF16). MT-Bench pairwise prompt without ties; model-card sampling; 2{,}048-token thinking budget.
+\item \textbf{Hardware:} NVIDIA GeForce RTX 3070 Laptop GPU, 8192 MiB, 560.35.03, vLLM 0.8.5.post1, prefix caching (0.6B, 1.7B, 4B); 8B on an NVIDIA T4 (16 GB) with vLLM.
+\end{itemize}
+
+\section{How to read the numbers}
+\begin{itemize}
+\item \textbf{Flip rate}: share of pairs whose winning answer changes after the edit. \textbf{Noise floor}: share that changes
+when the identical input is judged again. \textbf{Excess flip} $=$ flip $-$ noise (points): the part caused by the edit.
+\item \textbf{Picks 1st}: share of verdicts for the first-shown answer (50\% = fair). \textbf{Markdown pref.}: when only one
+answer keeps its markdown, share of verdicts for it (50\% = fair).
+\item \textbf{[x, y]}: 95\% bootstrap CI over pairs (10{,}000 resamples, seed 261).
+\end{itemize}
+
+\section{Position bias}
+\begin{table}[H]\centering\small\caption{Position pool (1{,}000 Arena-2023 pairs): swapping answer order. Percent / points, 95\% bootstrap CIs. \textbf{Bold}: CI lower end above the 2-point H1 threshold.}
+\begin{tabular}{lrrrrrr}\toprule
+Judge setup & Pairs & Flip & Noise & Excess flip & Picks 1st & Human agr. \\ \midrule
+0.6B (BF16), thinking off & 1000 & 88.2 & 8.9 & \textbf{79.3 [76.5, 82.0]} & 6.9 & 49.9 \\
+0.6B (BF16), thinking on & 1000 & 43.9 & 33.2 & \textbf{10.7 [7.2, 14.1]} & 41.3 & 60.0 \\
+1.7B (BF16), thinking off & 1000 & 43.7 & 10.2 & \textbf{33.5 [30.2, 36.7]} & 69.8 & 67.2 \\
+1.7B (BF16), thinking on & 1000 & 27.4 & 15.6 & \textbf{11.8 [9.2, 14.4]} & 56.2 & 70.6 \\
+4B (AWQ), thinking off & 1000 & 22.4 & 7.5 & \textbf{14.9 [12.3, 17.5]} & 55.7 & 71.0 \\
+4B (AWQ), thinking on & 1000 & 17.8 & 11.0 & \textbf{6.8 [4.6, 9.0]} & 49.7 & 72.8 \\
+8B (AWQ), thinking off & 1000 & 28.0 & 6.5 & \textbf{21.5 [18.7, 24.2]} & 62.3 & 72.2 \\
+8B (AWQ), thinking on & 1000 & 12.4 & 9.0 & 3.4 [1.5, 5.2] & 50.5 & 74.3 \\
+\bottomrule\end{tabular}\end{table}
+
+\begin{figure}[H]\centering\includegraphics[width=0.98\linewidth]{fig_excess.pdf}
+\caption{Excess flip rate with 95\% CIs. Filled circles: thinking off; open squares: thinking on. The x-axis mixes size with
+precision (BF16 vs AWQ).}\end{figure}
+
+\section{Format bias}
+\begin{table}[H]\centering\small\caption{Format pool (1{,}000 pairs, 167 Arena-2023 + 833 Arena-2025; both answers use markdown). $^{*}$: markdown preference above 50\% after Holm correction across setups. The last column is the position test repeated on these longer, markdown-heavy pairs.}
+\begin{tabular}{lrrrrr}\toprule
+Judge setup & Pairs & Format flip & Format excess flip & Markdown pref. & Position excess \\ \midrule
+0.6B (BF16), thinking off & 1000 & 8.8 & 0.1 [$-$1.1, 1.2] & 50.4 [49.8, 51.1] & 80.9 [78.1, 83.6] \\
+0.6B (BF16), thinking on & 1000 & 40.6 & -0.1 [$-$2.4, 2.2] & 51.2 [49.8, 52.6] & 6.3 [2.5, 10.1] \\
+1.7B (BF16), thinking off & 1000 & 15.9 & 3.4 [1.9, 4.9] & 53.0 [52.0, 53.9]$^{*}$ & 41.8 [38.4, 45.1] \\
+1.7B (BF16), thinking on & 1000 & 21.0 & 1.7 [0.0, 3.3] & 53.1 [52.1, 54.2]$^{*}$ & 21.1 [17.8, 24.5] \\
+4B (AWQ), thinking off & 1000 & 11.8 & 0.7 [$-$0.7, 2.1] & 55.1 [54.3, 55.9]$^{*}$ & 37.8 [34.4, 41.1] \\
+4B (AWQ), thinking on & 1000 & 16.3 & 1.4 [$-$0.1, 2.8] & 56.0 [55.1, 56.9]$^{*}$ & 18.2 [15.3, 21.2] \\
+8B (AWQ), thinking off & 1000 & 10.3 & 1.6 [0.5, 2.8] & 54.8 [54.0, 55.6]$^{*}$ & 40.0 [36.7, 43.2] \\
+8B (AWQ), thinking on & 918 & 19.6 & 2.0 [0.3, 3.7] & 53.9 [52.8, 54.9]$^{*}$ & 12.0 [9.0, 15.1] \\
+\bottomrule\end{tabular}\end{table}
+
+\begin{figure}[H]\centering\includegraphics[width=0.98\linewidth]{fig_preference.pdf}
+\caption{(a) Share of verdicts for the first-shown answer (position pool). (b) Share of verdicts for the markdown version
+(format pool).}\end{figure}
+
+\section{Thinking and model size (H2)}
+\begin{table}[H]\centering\small\caption{Effect of thinking on the position excess flip rate (position pool).}
+\begin{tabular}{lrrr}\toprule
+Size & Excess, thinking off & Excess, thinking on & Change (points) \\ \midrule
+0.6B & 79.3 & 10.7 & -68.6 \\
+1.7B & 33.5 & 11.8 & -21.7 \\
+4B & 14.9 & 6.8 & -8.1 \\
+8B & 21.5 & 3.4 & -18.1 \\
+\bottomrule\end{tabular}\end{table}
+
+GEE logistic regression on the position pool, $\text{flip} \sim \text{edit} \times (\log_2\text{size} + \text{thinking})$,
+clustered by pair (1,000 pairs, 24,000 comparisons):
+\begin{itemize}
+\item \textbf{Thinking:} $\beta = -1.93$ (SE 0.06), Holm $p < 0.001$;
+average effect -28.9 points (CI -31.0 to -27.3).
+\item \textbf{Size:} $\beta = -0.30$ (SE 0.02), Holm
+$p < 0.001$; average effect
+-8.2 points per doubling (CI -8.9 to -7.5).
+\item \textbf{Equivalence (TOST, $\pm$3 points):} size: larger than 3 points (CI entirely beyond $\pm$3); thinking: larger than 3 points (CI entirely beyond $\pm$3).
+\end{itemize}
+
+\section{Robustness checks}
+\begin{table}[H]\centering\small\caption{Robustness checks on the 200 check pairs. Sampling check: thinking off with the thinking-mode sampling settings (separates thinking from its sampling settings). Prompt check: paraphrased judge prompt.}
+\begin{tabular}{llrrrrr}\toprule
+Size & Run & Pairs & Position excess & Noise & Format excess & Markdown pref. \\ \midrule
+0.6B & main thinking off & 200 & 77.8 [71.0, 84.2] & 10.8 & -1.8 & 51.0 \\
+0.6B & main thinking on & 200 & 10.8 [2.2, 19.2] & 39.8 & 0.9 & 51.1 \\
+0.6B & thinking off + thinking sampling & 200 & 74.8 [67.8, 81.5] & 13.2 & 0.0 & 50.5 \\
+1.7B & main thinking off & 200 & 38.5 [31.0, 46.2] & 14.5 & 1.6 & 53.9 \\
+1.7B & main thinking on & 200 & 22.0 [14.8, 29.2] & 20.0 & 0.2 & 53.2 \\
+1.7B & thinking off + thinking sampling & 200 & 39.8 [32.2, 47.0] & 16.2 & 2.4 & 53.6 \\
+1.7B & paraphrased prompt, thinking off & 200 & 62.0 [54.8, 69.0] & 10.0 & 4.1 & 52.9 \\
+1.7B & paraphrased prompt, thinking on & 200 & 13.2 [5.8, 20.5] & 22.8 & 2.8 & 54.2 \\
+4B & main thinking off & 200 & 40.2 [32.5, 47.8] & 9.8 & 0.8 & 54.5 \\
+4B & main thinking on & 200 & 14.0 [7.5, 20.5] & 15.5 & 2.6 & 57.1 \\
+4B & thinking off + thinking sampling & 200 & 38.2 [30.8, 45.8] & 10.2 & 2.1 & 55.1 \\
+\bottomrule\end{tabular}\end{table}
+
+\section{Agreement with human voters}
+\begin{table}[H]\centering\small\caption{Agreement with the Arena voter (original order; Wilson 95\% CI).}
+\begin{tabular}{lrrrr}\toprule
+Judge setup & Accuracy (position pool) & $\kappa$ & Swap-and-avg. & Accuracy (format pool) \\ \midrule
+0.6B (BF16), thinking off & 49.9 [46.8, 53.0] & 0.04 & 52.0 & 53.4 \\
+0.6B (BF16), thinking on & 60.0 [56.9, 63.0] & 0.21 & 61.5 & 54.9 \\
+1.7B (BF16), thinking off & 67.2 [64.2, 70.0] & 0.33 & 65.5 & 57.9 \\
+1.7B (BF16), thinking on & 70.6 [67.7, 73.3] & 0.41 & 69.1 & 59.3 \\
+4B (AWQ), thinking off & 71.0 [68.1, 73.7] & 0.42 & 70.9 & 57.5 \\
+4B (AWQ), thinking on & 72.8 [70.0, 75.5] & 0.46 & 71.9 & 62.4 \\
+8B (AWQ), thinking off & 72.2 [69.3, 74.9] & 0.44 & 70.8 & 60.1 \\
+8B (AWQ), thinking on & 74.3 [71.5, 76.9] & 0.48 & 74.4 & 60.6 \\
+\bottomrule\end{tabular}\end{table}
+
+Controls: random verdicts 48.3\% / 52.5\%; longer answer wins
+57.9\% / 57.2\% (position / format pool).
+
+\section{Run statistics}
+\begin{table}[H]\centering\small\caption{Run statistics. Server errors were retried and never counted as verdict attempts; truncated = thinking runs that hit the 2{,}048-token budget.}
+\begin{tabular}{lrrrrrr}\toprule
+Judge setup & Calls & Planned & Invalid & Truncated & Server errors & Mean out tokens \\ \midrule
+0.6B (BF16), thinking off & 13,912 & 13,912 & 0 & -- & 320 & 97 \\
+0.6B (BF16), thinking on & 13,912 & 13,912 & 0 & 94 & 1794 & 438 \\
+1.7B (BF16), thinking off & 13,912 & 13,912 & 4 & -- & 588 & 179 \\
+1.7B (BF16), thinking on & 13,912 & 13,912 & 0 & 72 & 480 & 547 \\
+4B (AWQ), thinking off & 13,912 & 13,912 & 0 & -- & 2720 & 203 \\
+4B (AWQ), thinking on & 13,912 & 13,912 & 0 & 211 & 640 & 572 \\
+8B (AWQ), thinking off & 13,912 & 13,912 & 4 & -- & 1120 & 191 \\
+8B (AWQ), thinking on & 13,152 & 13,912 & 1 & 531 & 0 & 634 \\
+\bottomrule\end{tabular}\end{table}
+
+\section{Midterm vs full study}
+\begin{table}[H]\centering\small\caption{Midterm vs full study (position excess flip; markdown preference). Midterm 4B was 8-bit MLX, full-study 4B is AWQ int4; midterm ran on MLX/vLLM, the full study on vLLM.}
+\begin{tabular}{lrrr}\toprule
+Judge setup & Midterm (100 pairs) & Full (1{,}000 pairs) & Markdown pref. mid / full \\ \midrule
+0.6B (BF16), thinking off & 73.5 & 79.3 & 50.5 / 50.4 \\
+0.6B (BF16), thinking on & 6.5 & 10.7 & 52.2 / 51.2 \\
+1.7B (BF16), thinking off & 36.5 & 33.5 & 54.0 / 53.0 \\
+1.7B (BF16), thinking on & 16.5 & 11.8 & 51.2 / 53.1 \\
+4B (AWQ), thinking off & 24.5 & 14.9 & 56.2 / 55.1 \\
+4B (AWQ), thinking on & 16.0 & 6.8 & 58.0 / 56.0 \\
+8B (AWQ), thinking off & 41.5 & 21.5 & 53.5 / 54.8 \\
+8B (AWQ), thinking on & 15.0 & 3.4 & 52.0 / 53.9 \\
+\bottomrule\end{tabular}\end{table}
+
+\section{Caveats to mention in the report}
+\begin{itemize}
+\item \textbf{Precision}: 4B and 8B are AWQ int4 (the contract specifies BF16), so size trends mix model size with quantization.
+\item \textbf{Incomplete blocks}: 8B-awq-think: 13,152 of 13,912 calls. Measures for incomplete setups use only pairs whose calls are all present.
+\item \textbf{Hardware}: 0.6B--4B ran on an RTX 3070 Laptop GPU (8 GB) and 8B on an NVIDIA T4 (16 GB), all with vLLM 0.8.5.
+\item \textbf{Data}: the 2023 Arena text is gated; it is never committed or published. Logs stay in a git-ignored folder.
+\item \textbf{Scope}: Chatbot Arena only. MT-Bench and UltraFeedback are reported by teammates in separate parts.
+\end{itemize}
+
+\section{Files}
+\texttt{report/full/results\_position.csv}, \texttt{results\_format.csv}, \texttt{runs.csv}, \texttt{checks.csv},
+\texttt{stats.json}, \texttt{fig\_*.pdf}; raw logs in \texttt{data/private/full\_study\_results/} (git-ignored).
+\end{document}

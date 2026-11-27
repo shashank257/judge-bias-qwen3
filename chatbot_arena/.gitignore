@@ -34,3 +34,6 @@ data/private/
 # teammates own the MT-Bench and UltraFeedback parts; their data stays out of this repo
 data/processed/mtbench_*.parquet
 data/processed/uf_*.parquet
+
+# LaTeX build folders anywhere
+_build/

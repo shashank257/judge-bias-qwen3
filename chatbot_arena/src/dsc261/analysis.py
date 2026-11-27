@@ -46,9 +46,10 @@ def load_verdicts(log_path: str) -> pd.DataFrame:
 
 
 def main_runs(v: pd.DataFrame) -> pd.DataFrame:
-    """Drop sampling-check runs (thinking off with thinking-mode sampling); they share
-    the config name with the main thinking-off runs and must never be pooled with them."""
-    return v[~(v.config.str.endswith("-nothink") & (v.sampling == "think"))]
+    """Drop sampling-check runs (thinking off with thinking-mode sampling) and
+    prompt-check runs (paraphrased prompt); they share the config name with the
+    main runs and must never be pooled with them."""
+    return v[~(v.config.str.endswith("-nothink") & (v.sampling == "think")) & (v.prompt == MAIN_PROMPT)]
 
 
 def _flip(x, y):
@@ -56,12 +57,17 @@ def _flip(x, y):
     return 1.0 if (x is None or y is None or x != y) else 0.0
 
 
-def per_pair_table(v: pd.DataFrame, config: str, sampling: str | None = None) -> pd.DataFrame:
+MAIN_PROMPT = "mtbench_pair_v2_notie"
+
+
+def per_pair_table(v: pd.DataFrame, config: str, sampling: str | None = None,
+                   prompt: str = MAIN_PROMPT) -> pd.DataFrame:
     """One row per pair with complete position and (if present) format cells.
-    `sampling` defaults to the mode's own profile, so sampling-check runs
-    (thinking off with thinking-mode sampling) are never mixed into main results."""
+    `sampling` defaults to the mode's own profile and `prompt` to the main judge
+    prompt, so sampling-check and prompt-check runs (which share the config name)
+    are never mixed into main results."""
     sampling = sampling or ("think" if config.endswith("-think") else "nothink")
-    d = v[(v.config == config) & (v.sampling == sampling)]
+    d = v[(v.config == config) & (v.sampling == sampling) & (v.prompt == prompt)]
     key = lambda r: (r.slot1, r.slot1_var, r.slot2, r.slot2_var, r.repeat)  # noqa: E731
     out = []
     for pid, g in d.groupby("pair_id"):

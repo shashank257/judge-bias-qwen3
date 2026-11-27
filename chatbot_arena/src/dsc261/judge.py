@@ -32,7 +32,9 @@ MODEL_REVISIONS = {  # original hybrid checkpoints, pinned 2026-11-03
 QUANT_MODELS = {"4B-q8": ("4B", "models/Qwen3-4B-q8"), "8B-q8": ("8B", "models/Qwen3-8B-q8"),
                 # Qwen's official 4-bit AWQ of Qwen3-8B, served by vLLM 0.8.5.post1 on an 8 GB RTX 3070
                 # Laptop (BF16 does not fit). Same tokenizer/chat template as the pinned 8B revision.
-                "8B-awq": ("8B", "Qwen/Qwen3-8B-AWQ@4da05a8edb55c6046cce958586c33b61da07bb79")}
+                "8B-awq": ("8B", "Qwen/Qwen3-8B-AWQ@4da05a8edb55c6046cce958586c33b61da07bb79"),
+                # Qwen's official 4-bit AWQ of Qwen3-4B (full study on the 8 GB RTX 3070; BF16 4B does not fit).
+                "4B-awq": ("4B", "Qwen/Qwen3-4B-AWQ@74d4bd2bd4bff9cafc9345221320bffb08b406a3")}
 
 # Model-card sampling settings (Qwen3 cards): never greedy for thinking mode.
 SAMPLING = {
