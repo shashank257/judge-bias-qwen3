@@ -7,6 +7,8 @@ Do LLM judges change their verdict when only the **order** of two answers or the
 changes? We test Qwen3 judges (0.6B, 1.7B, 4B, 8B; thinking off and on) on Chatbot Arena answer pairs with
 content-preserving edits and a measured noise floor. Proposal: `../course/DSC261_Project_Proposal_G3.pdf`.
 
+**Final study:** see [`final/`](final/) (results PDF, markdown results, CPU reproduction from saved decisions).
+
 **Midterm status:** 100 frozen Arena pairs x 10 judge calls x 8 judge setups = 8,000 calls (0 invalid).
 Results, caveats and progress-vs-plan: **`share/DSC261_G3_midterm_results_pack.pdf`**.
 

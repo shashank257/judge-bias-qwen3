@@ -31,9 +31,17 @@ SIZES = [("0.6B", "0.6B", 0.6, "BF16"), ("1.7B", "1.7B", 1.7, "BF16"),
 PLANNED_MAIN, PLANNED_CHECK = 13912, 2000
 rng = np.random.default_rng(261)
 
-logs = sorted(f for f in glob.glob(os.path.join(LOG_DIR, "**", "*.jsonl"), recursive=True)
-              if "partial_" not in f and "/." not in f)
-v_all = pd.concat([AN.load_verdicts(f) for f in logs], ignore_index=True).drop_duplicates("request_id", keep="last")
+DECISIONS = os.environ.get("FULL_DECISIONS")  # public, text-free decisions file (final/results/decisions.parquet)
+if DECISIONS:
+    v_all = pd.read_parquet(DECISIONS)
+    logs = [os.path.relpath(DECISIONS, ROOT)]
+else:
+    logs = sorted(f for f in glob.glob(os.path.join(LOG_DIR, "**", "*.jsonl"), recursive=True)
+                  if "partial_" not in f and "/." not in f)
+    v_all = pd.concat([AN.load_verdicts(f) for f in logs], ignore_index=True).drop_duplicates("request_id", keep="last")
+    if os.environ.get("EXPORT_DECISIONS"):  # write the text-free decisions + error counts for the public repo
+        os.makedirs(os.path.dirname(os.environ["EXPORT_DECISIONS"]), exist_ok=True)
+        v_all.to_parquet(os.environ["EXPORT_DECISIONS"], index=False)
 v = AN.main_runs(v_all)
 pos = pd.read_parquet(os.path.join(ROOT, "data", "processed", "position_pool.parquet"))
 fmt = pd.read_parquet(os.path.join(ROOT, "data", "processed", "format_pool.parquet"))
@@ -43,7 +51,10 @@ human = human[~human.index.duplicated()]
 
 # error records (provider/server errors; never verdict attempts)
 errors = {}
-for f in logs:
+ERR_JSON = os.path.join(os.path.dirname(DECISIONS or os.path.join(ROOT, "final", "results", "x")), "server_errors.json")
+if DECISIONS:
+    errors = json.load(open(ERR_JSON))
+for f in ([] if DECISIONS else logs):
     for line in open(f):
         if '"error": null' in line or '"error":null' in line:
             continue
@@ -54,7 +65,8 @@ for f in logs:
         if r.get("error"):
             cfg = r["request_id"].split("|")[2] if r["request_id"].count("|") >= 2 else "?"
             errors[cfg] = errors.get(cfg, 0) + 1
-
+if not DECISIONS and os.environ.get("EXPORT_DECISIONS"):
+    json.dump(errors, open(os.path.join(os.path.dirname(os.environ["EXPORT_DECISIONS"]), "server_errors.json"), "w"), indent=1)
 
 def boot_mean(x, n=10000):
     x = np.asarray(x, float); x = x[~np.isnan(x)]

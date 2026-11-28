@@ -1,0 +1,9 @@
+{
+ "0.6B-nothink": 320,
+ "0.6B-think": 1794,
+ "1.7B-nothink": 588,
+ "1.7B-think": 480,
+ "4B-awq-nothink": 2720,
+ "4B-awq-think": 640,
+ "8B-awq-nothink": 1120
+}

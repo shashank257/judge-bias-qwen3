@@ -1,0 +1,9 @@
+config,size,params_b,thinking,precision,calls,planned,complete,invalid,retried,truncated,server_errors,out_tokens_mean,think_tokens_mean
+0.6B-nothink,0.6B,0.6,False,BF16,13912,13912,True,0,0,0,320,96.66007763082231,
+0.6B-think,0.6B,0.6,True,BF16,13912,13912,True,0,2,94,1794,437.66439045428405,369.4622627947096
+1.7B-nothink,1.7B,1.7,False,BF16,13912,13912,True,4,13,0,588,179.0212765957447,
+1.7B-think,1.7B,1.7,True,BF16,13912,13912,True,0,0,72,480,546.8571017826337,444.11795572167915
+4B-awq-nothink,4B,4.0,False,AWQ int4,13912,13912,True,0,0,0,2720,203.0467941345601,
+4B-awq-think,4B,4.0,True,AWQ int4,13912,13912,True,0,1,211,640,571.6061673375503,564.580793559517
+8B-awq-nothink,8B,8.0,False,AWQ int4,13912,13912,True,4,62,0,1120,190.57389304197815,
+8B-awq-think,8B,8.0,True,AWQ int4,13152,13912,False,1,66,531,0,633.747642944039,578.687804136253

@@ -1,0 +1,12 @@
+size,precision,run,pairs,pos_excess,pos_excess_lo,pos_excess_hi,noise,fmt_excess,md_pref,md_pref_lo,md_pref_hi
+0.6B,BF16,main thinking off,200,0.7775,0.71,0.8425,0.1075,-0.0175,0.51,0.4975,0.5225
+0.6B,BF16,main thinking on,200,0.1075,0.0225,0.1925,0.3975,0.00875,0.51125,0.48125,0.5425
+0.6B,BF16,thinking off + thinking sampling,200,0.7475,0.6775,0.815,0.1325,0.0,0.505,0.4875,0.52125
+1.7B,BF16,main thinking off,200,0.385,0.31,0.4625,0.145,0.01625,0.53875,0.51625,0.5625
+1.7B,BF16,main thinking on,200,0.22,0.1475,0.2925,0.2,0.0025,0.5325,0.51125,0.555
+1.7B,BF16,thinking off + thinking sampling,200,0.3975,0.3225,0.47,0.1625,0.02375,0.53625,0.515,0.55875
+1.7B,BF16,"paraphrased prompt, thinking off",200,0.62,0.5475,0.69,0.1,0.04125,0.52875,0.51125,0.5475
+1.7B,BF16,"paraphrased prompt, thinking on",200,0.1325,0.0575,0.205,0.2275,0.0275,0.5425,0.51625,0.56875
+4B,AWQ int4,main thinking off,200,0.4025,0.325,0.4775,0.0975,0.0075,0.545,0.5275,0.5625
+4B,AWQ int4,main thinking on,200,0.14,0.075,0.205,0.155,0.02625,0.57125,0.54875,0.59375
+4B,AWQ int4,thinking off + thinking sampling,200,0.3825,0.3075,0.4575,0.1025,0.02125,0.55125,0.5325,0.57125

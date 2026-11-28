@@ -1,17 +1,6 @@
 {
  "logs": [
-  "data/private/full_study_results/0.6B-nothink_log.jsonl",
-  "data/private/full_study_results/0.6B-sampling_check_log.jsonl",
-  "data/private/full_study_results/0.6B-think_log.jsonl",
-  "data/private/full_study_results/1.7B-nothink_log.jsonl",
-  "data/private/full_study_results/1.7B-prompt_check_log.jsonl",
-  "data/private/full_study_results/1.7B-sampling_check_log.jsonl",
-  "data/private/full_study_results/1.7B-think_log.jsonl",
-  "data/private/full_study_results/4B-awq-nothink_log.jsonl",
-  "data/private/full_study_results/4B-awq-sampling_check_log.jsonl",
-  "data/private/full_study_results/4B-awq-think_log.jsonl",
-  "data/private/full_study_results/8B-awq_t4/8B-awq-nothink_log.jsonl",
-  "data/private/full_study_results/8B-awq_t4/8B-awq-think_log.jsonl"
+  "final/results/decisions.parquet"
  ],
  "total_calls": 110536,
  "total_invalid": 9,

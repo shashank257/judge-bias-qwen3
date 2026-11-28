@@ -7,7 +7,7 @@ on). Proposal: [`course/DSC261_Project_Proposal_G3.pdf`](course/DSC261_Project_P
 ## Parts of this repository
 | Folder | Part | Status |
 |---|---|---|
-| [`chatbot_arena/`](chatbot_arena/) | Chatbot Arena: data pipeline, judge harness, position and format bias (100 pairs x 8 judge setups, 8,000 calls) | midterm results done; run `bash chatbot_arena/scripts/reproduce_midterm.sh` |
+| [`chatbot_arena/`](chatbot_arena/) | Chatbot Arena: data pipeline, judge harness, position and format bias | Final study complete: 1,000-pair position pool + 1,000-pair format pool, eight Qwen3 configurations (0.6B/1.7B BF16, 4B/8B AWQ; thinking off/on), 110,536 judge calls. [Results and reproduction](chatbot_arena/final/) · [Final PDF](chatbot_arena/final/DSC261_G3_ChatbotArena_Final.pdf) · [Results (markdown)](chatbot_arena/final/REPORT.md) |
 | [`mtbench/`](mtbench/) | MT-Bench: human agreement and sensitivity | Exploratory pilot with a different format intervention (bolding the first words) and prompt; not used in the midterm results. |
 | [`ultrafeedback/`](ultrafeedback/) | UltraFeedback: best-of-n selection (H3) | Final study complete: 500 prompts, six Qwen3 configurations. [Code, data and instructions](ultrafeedback/final/) · [Final PDF](ultrafeedback/final/DSC261_G3_UltraFeedback_Final.pdf) · [Reproducibility ZIP](ultrafeedback/final/UltraFeedback_Final.zip) |
 | [`course/`](course/) | proposal | shared |
@@ -19,7 +19,8 @@ How to add your part: [`CONTRIBUTING.md`](CONTRIBUTING.md).
 ```bash
 git clone https://github.com/shashank257/judge-bias-qwen3.git && cd judge-bias-qwen3/chatbot_arena
 python3 -m venv .venv && .venv/bin/pip install -r requirements.txt
-bash scripts/reproduce_midterm.sh
+bash final/reproduce.sh            # final study, from saved decisions
+bash scripts/reproduce_midterm.sh  # midterm pilot
 ```
 
 ## Data and licences
