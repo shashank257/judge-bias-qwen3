@@ -1,0 +1,12 @@
+{
+  "total_judgments": 6940,
+  "question_ids_total": 25,
+  "development_question_ids": 23,
+  "extension_question_ids": 15,
+  "novel_extension_question_ids": 2,
+  "novel_ids": [
+    89,
+    112
+  ],
+  "note": "Extension is NOT independent held-out at question level; report only two new question IDs."
+}
