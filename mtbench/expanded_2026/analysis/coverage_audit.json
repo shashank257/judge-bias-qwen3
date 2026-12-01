@@ -1,0 +1,22 @@
+{
+  "original_valid_judgments": 2994,
+  "overnight_valid_judgments": 3946,
+  "combined_valid_judgments": 6940,
+  "original_pairs": 50,
+  "new_evaluated_pairs": 70,
+  "combined_pairs": 120,
+  "combined_distinct_question_ids": 25,
+  "first_turn_pairs": 116,
+  "second_turn_pairs": 4,
+  "complete_new_pairs_60_of_60": 48,
+  "complete_new_first_turn_pairs_60_of_60": 48,
+  "new_selected_pairs": 120,
+  "new_selected_question_ids": 18,
+  "overnight_invalid_attempts": 23,
+  "original_50_invalid_attempts": 6,
+  "old_new_pair_overlap": 0,
+  "new_first_turn_pairs": 66,
+  "new_second_turn_pairs": 4,
+  "new_question_ids": 15,
+  "original_question_ids": 23
+}

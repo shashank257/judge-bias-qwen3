@@ -1,0 +1,6 @@
+{
+  "status": "RAN",
+  "matched_judgments_all_turns": 6820,
+  "main_analysis": "first turn only; exclude equal-length ties",
+  "note": "Only pairs with supplied length-only verdicts were tested."
+}
